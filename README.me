@@ -1,0 +1,92 @@
+✅ Step-by-Step: GitHub Actions CI Pipeline
+🔹 Step 1: Create Your Python App
+
+Create a simple Python app (example: app.py)
+
+print("Hello from Docker CI Pipeline!")
+
+Create a requirements.txt (optional):
+
+flask
+🔹 Step 2: Create a Dockerfile
+
+In your project folder, create a file named Dockerfile
+
+FROM python:3.10-slim
+
+WORKDIR /app
+
+COPY . .
+
+RUN pip install --no-cache-dir -r requirements.txt
+
+CMD ["python", "app.py"]
+🔹 Step 3: Push Project to GitHub
+git init
+git add .
+git commit -m "Initial commit"
+git branch -M main
+git remote add origin https://github.com/your-username/python-app.git
+git push -u origin main
+🔹 Step 4: Add Docker Hub Secrets
+
+Go to your GitHub repo:
+
+👉 Settings → Secrets and variables → Actions → New repository secret
+
+Add:
+
+DOCKER_USERNAME → your Docker Hub username
+DOCKER_PASSWORD → Docker Hub Access Token (not password)
+🔹 Step 5: Create GitHub Actions Workflow
+
+Create this file:
+
+📁 .github/workflows/docker-publish.yml
+
+name: Build and Push Docker Image
+
+on:
+  push:
+    branches: [ main ]
+
+jobs:
+  build-push:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+
+      - name: Log in to Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKER_USERNAME }}
+          password: ${{ secrets.DOCKER_PASSWORD }}
+
+      - name: Build Docker image
+        run: docker build -t ${{ secrets.DOCKER_USERNAME }}/python-app:latest .
+
+      - name: Push to Docker Hub
+        run: docker push ${{ secrets.DOCKER_USERNAME }}/python-app:latest
+🔹 Step 6: Commit Workflow File
+git add .
+git commit -m "Added GitHub Actions CI pipeline"
+git push
+🔹 Step 7: Check GitHub Actions
+Go to GitHub → Actions tab
+You’ll see the workflow running ✅
+If successful → green tick ✔️
+🔹 Step 8: Verify on Docker Hub
+
+Go to your Docker Hub account:
+
+👉 You should see:
+
+your-username/python-app:latest
+🎯 Final Output (What Examiner Expects)
+
+✅ Push to main triggers workflow
+✅ Docker image builds automatically
+✅ Image pushed to Docker Hub
+✅ Green success in Actions tab
